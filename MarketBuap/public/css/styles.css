@@ -1965,3 +1965,307 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+
+/* =========================================
+   ACCIONES DE MIS PUBLICACIONES
+========================================= */
+
+.my-publication-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+.my-publication-actions a,
+.my-publication-actions form,
+.my-publication-actions button {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.my-publication-actions form {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* VER PUBLICACIÓN */
+
+.my-publication-actions .btn-view-publication {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    background: var(--azul);
+    color: var(--blanco);
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* EDITAR */
+
+.my-publication-actions .btn-edit-publication {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    background: var(--azul-claro);
+    color: var(--azul);
+    border: 1px solid var(--azul);
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* ELIMINAR */
+
+.my-publication-actions .btn-delete-publication {
+    display: block;
+    padding: 12px;
+    background: var(--error);
+    color: var(--blanco);
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* EFECTOS HOVER */
+
+.my-publication-actions .btn-view-publication:hover {
+    background: var(--azul-hover);
+}
+
+.my-publication-actions .btn-edit-publication:hover {
+    background: #D2E4F2;
+}
+
+.my-publication-actions .btn-delete-publication:hover {
+    background: #922B21;
+}
+
+
+/* =====================================
+   OPERACIONES EN CONVERSACIONES
+===================================== */
+
+.operations-list-section {
+    margin: 28px 0;
+    padding: 22px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+}
+
+.operations-list-section h2 {
+    margin: 0 0 18px;
+    color: var(--azul);
+    font-size: 21px;
+}
+
+.operations-empty {
+    color: var(--gris);
+    margin: 0;
+    padding: 12px 0;
+}
+
+.operation-card {
+    padding: 20px;
+    margin-bottom: 18px;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.operation-card:last-child {
+    margin-bottom: 0;
+}
+
+.operation-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.operation-card-header h3 {
+    margin: 0;
+    color: var(--texto);
+    font-size: 18px;
+}
+
+.operation-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.operation-status-pendiente {
+    background: #FFF3CD;
+    color: #856404;
+}
+
+.operation-status-confirmada {
+    background: #D4EDDA;
+    color: #155724;
+}
+
+.operation-status-rechazada {
+    background: #F8D7DA;
+    color: #721C24;
+}
+
+.operation-status-cancelada {
+    background: #E2E3E5;
+    color: #383D41;
+}
+
+.operation-card-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+}
+
+.operation-card-details p {
+    margin: 0;
+    color: var(--texto);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.operation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--borde);
+}
+
+.operation-actions form {
+    margin: 0;
+    flex: 0 1 auto;
+}
+
+.operation-confirm-button,
+.operation-reject-button {
+    width: auto;
+    min-width: 175px;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 18px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.operation-confirm-button {
+    background: #18794E;
+}
+
+.operation-confirm-button:hover {
+    background: #12613E;
+}
+
+.operation-reject-button {
+    background: #C0392B;
+}
+
+.operation-reject-button:hover {
+    background: #962D22;
+}
+
+.operation-waiting {
+    margin: 18px 0 0;
+    padding: 12px;
+    background: var(--azul-claro);
+    border-radius: 7px;
+    color: var(--azul);
+    font-size: 14px;
+}
+
+/* Adaptación para móviles */
+@media (max-width: 600px) {
+
+    .operations-list-section {
+        padding: 15px;
+    }
+
+    .operation-card {
+        padding: 15px;
+    }
+
+    .operation-card-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .operation-actions {
+        flex-direction: column;
+    }
+
+    .operation-actions form {
+        width: 100%;
+    }
+
+    .operation-confirm-button,
+    .operation-reject-button {
+        width: 100%;
+    }
+}
+
+/* Vista previa de imágenes */
+
+.image-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.image-preview-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.image-preview-item img {
+    display: block;
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+}
+
+.image-preview-item span {
+    display: block;
+    padding: 6px;
+    text-align: center;
+    background: #003b70;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#imageMessage {
+    color: #c62828;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+
+

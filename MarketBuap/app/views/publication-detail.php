@@ -172,11 +172,22 @@ $estado = $publication['estado'];
                         Inicia sesión para contactar
                     </a>
 
+                <?php elseif (
+                    (int) $_SESSION['usuario']['id_usuario'] !==
+                    (int) $publication['id_usuario']
+                ): ?>
+
+                    <a
+                        href="index.php?action=conversation&id=<?= (int) $publication['id_publicacion'] ?>"
+                        class="contact-button"
+                    >
+                        Contactar vendedor
+                    </a>
+
                 <?php else: ?>
 
                     <p class="contact-notice">
-                        Iniciaremos la función de contacto mediante
-                        conversaciones internas en la siguiente etapa.
+                        Esta es tu publicación. No puedes iniciar una conversación contigo mismo.
                     </p>
 
                 <?php endif; ?>
@@ -188,6 +199,7 @@ $estado = $publication['estado'];
                 </p>
 
             <?php endif; ?>
+
 
         </div>
 

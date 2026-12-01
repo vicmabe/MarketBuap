@@ -160,6 +160,9 @@ class Conversation {
 
                     p.titulo AS nombre_publicacion,
                     p.id_usuario AS id_vendedor,
+                    p.tipo_publicacion,
+                    p.stock,
+                    p.stock_reservado,
 
                     CASE
                         WHEN c.id_comprador = :buyer

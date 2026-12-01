@@ -13,6 +13,7 @@ require_once __DIR__ . "/../app/controllers/HomeController.php";
 require_once __DIR__ . "/../app/controllers/AuthController.php";
 require_once __DIR__ . "/../app/controllers/PublicationController.php";
 require_once __DIR__ . "/../app/controllers/ConversationController.php";
+require_once __DIR__ . "/../app/controllers/OperationController.php";
 
 // Conexión a la base de datos
 $database = new Database();
@@ -25,6 +26,7 @@ $action = $_GET['action'] ?? 'home';
 $authController = new AuthController($db);
 $conversationController = new ConversationController($db);
 $publicationController = new PublicationController($db);
+$operationController = new OperationController($db);
 
 // Enrutamiento
 switch ($action) {
@@ -69,6 +71,17 @@ switch ($action) {
         $publicationController->myPublications();
         break;
 
+    case 'edit_publication':
+        $publicationController->editForm();
+        break;
+
+    case 'update_publication':
+        $publicationController->update();
+        break;
+
+    case 'delete_publication':
+        $publicationController->delete();
+        break;
     // CONVERSACIONES
 
     case 'conversation':
@@ -103,6 +116,17 @@ switch ($action) {
         $conversationController->pollConversations();
         break;
 
+    case 'create_operation':
+        $operationController->create();
+        break;
+
+    case 'confirm_operation':
+        $operationController->confirm();
+        break;
+
+    case 'reject_operation':
+        $operationController->reject();
+        break;
 
     // CATÁLOGO PRINCIPAL
 

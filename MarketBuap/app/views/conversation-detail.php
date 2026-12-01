@@ -8,8 +8,27 @@ function e($value) {
 }
 
 $esComprador = $usuarioActual === (int) $conversation['id_comprador'];
+
+$esVendedor = $usuarioActual === (int) $conversation['id_vendedor'];
+
 $estaActiva = $conversation['estado'] === 'activa';
 
+// Calcular inventario disponible
+$stockDisponible = 0;
+
+if ($conversation['tipo_publicacion'] === 'producto') {
+    $stockDisponible =
+        (int) $conversation['stock'] -
+        (int) $conversation['stock_reservado'];
+}
+
+// Recuperar mensajes de resultado de operaciones
+$operationSuccess = $_SESSION['operation_success'] ?? null;
+$operationError = $_SESSION['operation_error'] ?? null;
+
+// Evitar que los mensajes aparezcan nuevamente al actualizar
+unset($_SESSION['operation_success']);
+unset($_SESSION['operation_error']);
 ?>
 
 <!DOCTYPE html>
@@ -73,6 +92,296 @@ $estaActiva = $conversation['estado'] === 'activa';
             </div>
 
         </div>
+
+        <?php if ($operationSuccess): ?>
+            <div class="success-message">
+                <?= e($operationSuccess) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($operationError): ?>
+            <div class="error-message">
+                <?= e($operationError) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($esVendedor && $estaActiva): ?>
+
+            <section class="operation-form-section">
+
+                <h2>Registrar operación</h2>
+
+                <p>
+                    Registra la operación cuando hayas acordado
+                    la compra con el interesado.
+                </p>
+
+                <?php if ($conversation['tipo_publicacion'] === 'producto'): ?>
+
+                    <?php if ($stockDisponible > 0): ?>
+
+                        <form
+                            action="index.php?action=create_operation"
+                            method="POST"
+                            class="operation-form"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= e($_SESSION['csrf_token']) ?>"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="id_conversacion"
+                                value="<?= (int) $conversation['id_conversacion'] ?>"
+                            >
+
+                            <label for="cantidad">
+                                Cantidad de unidades
+                            </label>
+
+                            <input
+                                type="number"
+                                id="cantidad"
+                                name="cantidad"
+                                min="1"
+                                max="<?= $stockDisponible ?>"
+                                value="1"
+                                required
+                            >
+
+                            <small>
+                                Unidades disponibles:
+                                <?= $stockDisponible ?>
+                            </small>
+
+                            <button type="submit" class="chat-send-button">
+                                Registrar operación
+                            </button>
+
+                        </form>
+
+                    <?php else: ?>
+
+                        <p class="chat-closed-notice">
+                            No hay unidades disponibles para registrar una operación.
+                        </p>
+
+                    <?php endif; ?>
+
+                <?php else: ?>
+
+                    <form
+                        action="index.php?action=create_operation"
+                        method="POST"
+                        class="operation-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= e($_SESSION['csrf_token']) ?>"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="id_conversacion"
+                            value="<?= (int) $conversation['id_conversacion'] ?>"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="cantidad"
+                            value="1"
+                        >
+
+                        <p>
+                            Esta publicación corresponde a un servicio.
+                            La operación se registrará con una cantidad de 1.
+                        </p>
+
+                        <button type="submit" class="chat-send-button">
+                            Registrar operación
+                        </button>
+
+                    </form>
+
+                <?php endif; ?>
+
+            </section>
+
+        <?php endif; ?>
+
+
+
+        <!-- OPERACIONES REGISTRADAS -->
+        <section class="operations-list-section">
+
+            <h2>Operaciones registradas</h2>
+
+            <?php if (empty($operations)): ?>
+
+                <p class="operations-empty">
+                    Todavía no se han registrado operaciones en esta conversación.
+                </p>
+
+            <?php else: ?>
+
+                <?php foreach ($operations as $operation): ?>
+
+                    <?php
+                        $total = (float) $operation['precio_unitario']
+                            * (int) $operation['cantidad'];
+
+                        $estadosOperacion = [
+                            'pendiente' => 'Pendiente de confirmación',
+                            'confirmada' => 'Confirmada',
+                            'rechazada' => 'Rechazada',
+                            'cancelada' => 'Cancelada'
+                        ];
+
+                        $estadoOperacion = $operation['estado'];
+                    ?>
+
+                    <article class="operation-card">
+
+                        <div class="operation-card-header">
+
+                            <h3>
+                                Operación #<?= (int) $operation['id_operacion'] ?>
+                            </h3>
+
+                            <span class="operation-status operation-status-<?= e($estadoOperacion) ?>">
+                                <?= e($estadosOperacion[$estadoOperacion] ?? $estadoOperacion) ?>
+                            </span>
+
+                        </div>
+
+                        <div class="operation-card-details">
+
+                            <p>
+                                <strong>Publicación:</strong>
+                                <?= e($operation['nombre_publicacion']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Cantidad:</strong>
+                                <?= (int) $operation['cantidad'] ?>
+                                <?= $operation['tipo_publicacion'] === 'producto'
+                                    ? 'unidad(es)'
+                                    : 'servicio(s)' ?>
+                            </p>
+
+                            <p>
+                                <strong>Precio unitario:</strong>
+                                $<?= number_format((float) $operation['precio_unitario'], 2) ?>
+                            </p>
+
+                            <p>
+                                <strong>Total:</strong>
+                                $<?= number_format($total, 2) ?>
+                            </p>
+
+                            <p>
+                                <strong>Fecha de registro:</strong>
+                                <?= date('d/m/Y H:i', strtotime($operation['fecha_registro'])) ?>
+                            </p>
+
+                            <?php if ($estadoOperacion === 'pendiente'): ?>
+
+                                <p>
+                                    <strong>Fecha límite de respuesta:</strong>
+                                    <?= date('d/m/Y H:i', strtotime($operation['fecha_limite_respuesta'])) ?>
+                                </p>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <?php if ($esComprador && $estadoOperacion === 'pendiente'): ?>
+
+                            <div class="operation-actions">
+
+                                <form
+                                    action="index.php?action=confirm_operation"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Confirmas que la operación se realizó correctamente?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= e($_SESSION['csrf_token']) ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="id_operacion"
+                                        value="<?= (int) $operation['id_operacion'] ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="id_conversacion"
+                                        value="<?= (int) $conversation['id_conversacion'] ?>"
+                                    >
+
+                                    <button type="submit" class="operation-confirm-button">
+                                        Confirmar operación
+                                    </button>
+
+                                </form>
+
+                                <form
+                                    action="index.php?action=reject_operation"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Deseas rechazar esta operación?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= e($_SESSION['csrf_token']) ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="id_operacion"
+                                        value="<?= (int) $operation['id_operacion'] ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="id_conversacion"
+                                        value="<?= (int) $conversation['id_conversacion'] ?>"
+                                    >
+
+                                    <button type="submit" class="operation-reject-button">
+                                        Rechazar operación
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        <?php elseif ($esVendedor && $estadoOperacion === 'pendiente'): ?>
+
+                            <p class="operation-waiting">
+                                Esperando la respuesta del comprador.
+                            </p>
+
+                        <?php endif; ?>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+            <?php endif; ?>
+
+        </section>
+        <!-- FIN DE OPERACIONES REGISTRADAS -->
 
         <div
             class="chat-messages"

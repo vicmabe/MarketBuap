@@ -187,8 +187,36 @@ $e = static function ($value) {
                                         Ver publicación
                                     </a>
 
-                                </div>
+                                    <a
+                                        href="index.php?action=edit_publication&id=<?= (int)$publication['id_publicacion'] ?>"
+                                        class="btn-edit-publication"
+                                    >
+                                        Editar
+                                    </a>
 
+                                    <form
+                                        method="POST"
+                                        action="index.php?action=delete_publication"
+                                        onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta publicación? Esta acción no se puede deshacer.');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="<?= $e($_SESSION['csrf_token']) ?>"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="id_publicacion"
+                                            value="<?= (int)$publication['id_publicacion'] ?>"
+                                        >
+
+                                        <button type="submit" class="btn-delete-publication">
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
                             </div>
 
                         </article>

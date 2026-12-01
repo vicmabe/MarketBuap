@@ -6,8 +6,10 @@ require_once __DIR__ . "/../models/Conversation.php";
 class ConversationController {
 
     private $conversation;
+    private $db;
 
     public function __construct($connection) {
+        $this->db = $connection;
         $this->conversation = new Conversation($connection);
     }
 
@@ -178,8 +180,18 @@ ACTUALIZAR LISTA DE CONVERSACIONES (AJAX)
             $userId
         );
 
-        $messages = $this->conversation->getMessages(
+       $messages = $this->conversation->getMessages(
             (int)$conversationId
+        );
+
+        // Consultar operaciones relacionadas con la conversación
+        require_once __DIR__ . "/../models/Operation.php";
+
+        $operationModel = new Operation($this->db);
+
+        $operations = $operationModel->getConversationOperations(
+            (int)$conversationId,
+            $userId
         );
 
         require __DIR__ . "/../views/conversation-detail.php";

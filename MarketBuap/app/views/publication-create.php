@@ -32,6 +32,7 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
             <form
                 action="index.php?action=create_publication"
                 method="POST"
+                enctype="multipart/form-data"
                 id="publicationForm"
             >
 
@@ -61,7 +62,6 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
                             <?= $tipoSeleccionado === 'servicio' ? 'selected' : '' ?>>
                             Servicio
                         </option>
-
                     </select>
 
                 </div>
@@ -77,6 +77,7 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
                         maxlength="150"
                         required
                         placeholder="Ej. Laptop Lenovo"
+                        value="<?= htmlspecialchars($_POST['titulo'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     >
 
                 </div>
@@ -91,7 +92,7 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
                         rows="5"
                         required
                         placeholder="Describe tu producto o servicio..."
-                    ></textarea>
+                    ><?= htmlspecialchars($_POST['descripcion'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
 
                 </div>
 
@@ -109,7 +110,10 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
 
                         <?php foreach ($categories as $category): ?>
 
-                            <option value="<?= (int) $category['id_categoria'] ?>">
+                            <option
+                                value="<?= (int)$category['id_categoria'] ?>"
+                                <?= (string)($_POST['id_categoria'] ?? '') === (string)$category['id_categoria'] ? 'selected' : '' ?>
+                            >
                                 <?= htmlspecialchars($category['nombre'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
 
@@ -131,6 +135,7 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
                         step="0.01"
                         required
                         placeholder="0.00"
+                        value="<?= htmlspecialchars($_POST['precio'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     >
 
                 </div>
@@ -143,8 +148,15 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
 
                         <select name="condicion" id="condicion">
 
-                            <option value="nuevo">Nuevo</option>
-                            <option value="usado">Usado</option>
+                            <option value="nuevo"
+                                <?= ($_POST['condicion'] ?? '') === 'nuevo' ? 'selected' : '' ?>>
+                                Nuevo
+                            </option>
+
+                            <option value="usado"
+                                <?= ($_POST['condicion'] ?? '') === 'usado' ? 'selected' : '' ?>>
+                                Usado
+                            </option>
 
                         </select>
 
@@ -160,10 +172,46 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
                             id="stock"
                             min="1"
                             step="1"
-                            value="1"
+                            value="<?= htmlspecialchars($_POST['stock'] ?? '1', ENT_QUOTES, 'UTF-8') ?>"
                         >
 
                     </div>
+
+                </div>
+
+                <!-- IMÁGENES DE LA PUBLICACIÓN -->
+
+                <div class="form-group">
+
+                    <label for="imagenes">
+                        Imágenes de la publicación
+                    </label>
+
+                    <p>
+                        Selecciona entre 1 y 5 imágenes.
+                        La primera será la imagen principal.
+                    </p>
+
+                    <input
+                        type="file"
+                        name="imagenes[]"
+                        id="imagenes"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        multiple
+                        required
+                    >
+
+                    <small>
+                        Formatos permitidos: JPG, JPEG, PNG y WEBP.
+                        Tamaño máximo: 5 MB por imagen.
+                    </small>
+
+                    <div id="imagePreview"
+                         class="image-preview"
+                         aria-live="polite">
+                    </div>
+
+                    <p id="imageMessage" role="alert"></p>
 
                 </div>
 
@@ -184,6 +232,7 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
+            // Campos específicos de productos
             const typeSelect = document.getElementById('tipo_publicacion');
             const productFields = document.getElementById('productFields');
 
@@ -206,6 +255,99 @@ $tipoSeleccionado = $_POST['tipo_publicacion'] ?? 'producto';
             typeSelect.addEventListener('change', updateFields);
 
             updateFields();
+
+
+            // Vista previa de imágenes
+            const imageInput = document.getElementById('imagenes');
+            const imagePreview = document.getElementById('imagePreview');
+            const imageMessage = document.getElementById('imageMessage');
+
+            const maxImages = 5;
+            const maxSize = 5 * 1024 * 1024;
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            imageInput.addEventListener('change', () => {
+
+                imagePreview.innerHTML = '';
+                imageMessage.textContent = '';
+
+                const files = Array.from(imageInput.files);
+
+                if (files.length === 0) {
+                    return;
+                }
+
+                if (files.length > maxImages) {
+
+                    imageMessage.textContent =
+                        'Solo puedes seleccionar un máximo de 5 imágenes.';
+
+                    imageInput.value = '';
+                    return;
+                }
+
+                let invalid = false;
+
+                files.forEach(file => {
+
+                    if (!allowedTypes.includes(file.type)) {
+
+                        imageMessage.textContent =
+                            'Uno de los archivos tiene un formato no permitido.';
+
+                        invalid = true;
+                    }
+
+                    if (file.size > maxSize) {
+
+                        imageMessage.textContent =
+                            'Cada imagen debe pesar como máximo 5 MB.';
+
+                        invalid = true;
+                    }
+                });
+
+                if (invalid) {
+                    imageInput.value = '';
+                    return;
+                }
+
+                files.forEach((file, index) => {
+
+                    const reader = new FileReader();
+
+                    reader.onload = event => {
+
+                        const container = document.createElement('div');
+                        container.className = 'image-preview-item';
+
+                        const image = document.createElement('img');
+                        image.src = event.target.result;
+                        image.alt = 'Vista previa de imagen ' + (index + 1);
+
+                        container.appendChild(image);
+
+                        if (index === 0) {
+
+                            const label = document.createElement('span');
+                            label.textContent = 'Principal';
+                            container.appendChild(label);
+
+                        }
+
+                        imagePreview.appendChild(container);
+                    };
+
+                    reader.readAsDataURL(file);
+
+                });
+
+            });
 
         });
     </script>

@@ -22,6 +22,7 @@
             <div class="main-nav-links">
                 <a href="index.php?action=home">Catálogo</a>
                 <a href="index.php?action=dashboard">Mi cuenta</a>
+                <a href="index.php?action=my_publications">Mis publicaciones</a>
                 <a href="index.php?action=conversations">Mis conversaciones</a>
 
                 <form method="POST" action="index.php?action=logout">
